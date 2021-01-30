@@ -1,6 +1,9 @@
 # CS 1501 – Algorithm Implementation – Assignment #1 
 
+*This assignment is adapted from Dr. John Ramirez’s CS 1501 class.*
+
 Due: Friday February 19th @ 11:59pm on Gradescope
+
 Late submission deadline: Sunday February 21st @11:59pm with 10% penalty per late day
 
 ## Overview
