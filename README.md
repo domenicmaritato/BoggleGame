@@ -50,7 +50,7 @@ For the board shown above, the board file sample.txt is as follows:
 ++++ 
 ```
 
-Some test boards have been put onto this repository. Please consult `testFiles.html` for an overview of these board files.
+Some test boards have been put onto this repository. Please consult `testFiles.md` for an overview of these board files.
 
 3. Create a legal crossword puzzle for the given board and print it out to standard output.  Many of the test files may have many solutions, but for this assignment, you only need to find one solution.  For example, one output to the crossword shown above in Figure 4 would be (note that the puzzle score is also printed):
 
