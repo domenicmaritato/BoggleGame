@@ -26,7 +26,7 @@ You should submit the Java file `Crossword.java` to GradeScope (the link is on C
 You will define a class named `Crossword` that implements `WordPuzzleInterface` defined in `WordPuzzleInterface.java`. The interface has two methods that you will have to define in `Crossword`:
 
 ```java
-/*
+  /*
      * fills out a word puzzle defined by an empty board. 
      * The characters in the empty board can be:
      *    '+': any letter can go here
@@ -34,7 +34,7 @@ You will define a class named `Crossword` that implements `WordPuzzleInterface` 
      *     a letter: this letter has to remain in the filled puzzle
      *  @param board is a 2-d array representing the empty board to be filled
      *  @param dictionary is the dictinary to be used for filling out the puzzle
-     *  @return a 2-d array representing the filled out puzzle
+     *  @return a 2-d array representing the filled out puzzle or null if the puzzle has no solution
      */
     public char[][] fillPuzzle(char[][] board, DictInterface dictionary);
 
@@ -44,9 +44,9 @@ You will define a class named `Crossword` that implements `WordPuzzleInterface` 
      * @param filledBoard is a 2-d array representing a filled out board
      * @param dictionary is the dictinary to be used for checking the puzzle
      * @return true if rules defined in fillPuzzle has been followed and 
-     *  that every row and column is a valid word in the dictionary. If a row
-     *  a column has one or more '-' in it, then each segment separated by 
-     * the '-' should be a valid word in the dictionary 
+     *  every row and column is a valid word in the dictionary. If a row
+     *  or a column includes one or more '-', then each segment should be 
+     *  a valid word in the dictionary; the method returns false otherwise
      */
     public boolean checkPuzzle(char[][] emptyBoard, char[][] filledBoard, DictInterface dictionary);
 ```
@@ -64,7 +64,7 @@ Unfortunately, in row 3, column 1 we run into a problem (Figure 3).  There is no
 
 ## TASK 1 - Finding a Single Solution
 
-Your first task in this assignment is to create a legal crossword puzzle (if one exists) in the following way:
+Your first task in this assignment is to create a legal crossword puzzle (if one exists). The found solution 
 
 1. Read a dictionary of words in from a file and form a `MyDictionary` object of these words. The name of the dictionary file should be specified as a command-line argument. The interface `DictInterface` (in `DictInterface.java`) and the class `MyDictionary` (in `MyDictionary.java`) are provided for you in this repository, and you must use them in this assignment.  Read over the code and comments carefully so that you understand what they do and how.  The file used to initialize the `MyDictionary` object will contain ASCII strings, one word per line.  Use the file `dict8.txt`.  If you are unsure of how to use `DictInterface` and `MyDictionary` correctly, see the `DictTest.java` example program (and read the comments). Lab 1 solution can be used for reference as well.
 
@@ -107,7 +107,7 @@ In the second task, represented by the method
 ```java
     public boolean checkPuzzle(char[][] emptyBoard, char[][] filledBoard, DictInterface dictionary);
 ```
-in `WordPuzzleInterface`, your job is to check if a found solution is correct with respect to an empty board.
+in `WordPuzzleInterface`, your job is to check if a found solution is correct with respect to an empty board. Check the documentation of the method for more details on how to perform the check.
 
 ## Important Notes:
 
