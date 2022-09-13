@@ -64,19 +64,24 @@ Unfortunately, in row 3, column 1 we run into a problem (Figure 3).  There is no
 
 ## TASK 1 - Finding a Single Solution
 
-Your first task in this assignment is to create a legal crossword puzzle (if one exists). The found solution 
+Your first task in this assignment is to create a legal crossword puzzle (if one exists). The found solution is the return value of the method 
 
-1. Read a dictionary of words in from a file and form a `MyDictionary` object of these words. The name of the dictionary file should be specified as a command-line argument. The interface `DictInterface` (in `DictInterface.java`) and the class `MyDictionary` (in `MyDictionary.java`) are provided for you in this repository, and you must use them in this assignment.  Read over the code and comments carefully so that you understand what they do and how.  The file used to initialize the `MyDictionary` object will contain ASCII strings, one word per line.  Use the file `dict8.txt`.  If you are unsure of how to use `DictInterface` and `MyDictionary` correctly, see the `DictTest.java` example program (and read the comments). Lab 1 solution can be used for reference as well.
+```java
+    public char[][] fillPuzzle(char[][] board, DictInterface dictionary);
+```
+in `WordPuzzleInterface`. The method is called from `CrosswordTest` after the following happens (check the constructor of `CrosswordTest`).
 
-2. Read a crossword board in from a file.  The name of the board file should be specified as a command-line argument.  The crossword board will be formatted in the following way:
+1. Read a dictionary of words in from a file and build a `MyDictionary` object of these words. The name of the dictionary file is specified as a command-line argument. The interface `DictInterface` (in `DictInterface.java`) and the class `MyDictionary` (in `MyDictionary.java`) are provided for you in this repository, and you must use them in this assignment.  Read over the code and comments carefully so that you understand what they do and how.  The file used to initialize the `MyDictionary` object will contain ASCII strings, one word per line.  Use the file `dict8.txt`.  If you are unsure of how to use `DictInterface` and `MyDictionary` correctly, see the `DictTest.java` example program (and read the comments). Lab 1 can be used for reference as well.
 
-    - The first line contains a single integer, N.  This represents the number of rows and columns that will be in the board.  Since the dictionary will contain up to 8-letter words, your program should handle crosswords up to 8x8 in size.
+2. Read a crossword board in from a file.  The name of the board file is specified as a command-line argument.  The crossword board is formatted in the following way:
+
+    - The first line contains a single integer, N.  This represents the number of rows and columns that will be in the board.
     - The next N lines will each have N characters, representing the NxN total locations on the board.  Each character will be either
       - `+` (plus) which means that any letter can go in this square
       - `–` (minus) which means that the square is solid (filled-in) and no letter can go in here
-      - A..Z (a letter from A to Z) which means that the specified letter must be in this square (i.e., the square can be used in the puzzle, but only for the letter indicated)
+      - a..z (a letter from a to z) which means that the specified letter must be in this square (i.e., the square can be used in the puzzle, but only for the letter indicated)
 
-For the board shown above, the board file sample.txt is as follows:
+For the board shown in Figure 1 above, the board file `sample.txt` is as follows:
 ```
 4
 ++++
@@ -85,9 +90,9 @@ For the board shown above, the board file sample.txt is as follows:
 ++++ 
 ```
 
-Some test boards have been put onto this repository. Please consult `testFiles.md` for an overview of these board files.
+Some test boards have been put onto this repository. Please consult `testFiles.md` for an overview of these board files. Many of the test files may have many solutions, but for this assignment, you only need to find one solution. 
 
-3. Create a legal crossword puzzle for the given board and print it out to standard output.  Many of the test files may have many solutions, but for this assignment, you only need to find one solution.  For example, one output to the crossword shown above in Figure 4 would be (note that the puzzle score is also printed):
+3. Call `fillPuzzle` to get a legal crossword puzzle for the given board and print it out to standard output. For example, one output to the crossword shown above in Figure 4 would be:
 
 ```
 > java CrosswordTest dict8.txt sample.txt
@@ -95,7 +100,6 @@ LENS
 -TON
 AC-O
 THAW
-Score: 22
 >
 ```
 
@@ -122,7 +126,19 @@ in `WordPuzzleInterface`, your job is to check if a found solution is correct wi
       - If `i` is not an end index, then `colStr[j]` + the letter must be a valid prefix in the dictionary 
       - If `i` is an end index, then `colStr[j]` + the letter must be a valid word in the dictionary
     * If the letter is valid, you append it to both corresponding `StringBuilder`s and recurse to the next square (unless you are on the last square of the board, in which case you have a solution!). If it is not valid you try the next character at that square or, if all have been tried, you backtrack. Refer to the backtracking template that we discussed in class.
-- **Search algorithm details**: Carefully consider the algorithm to fill the words into the board.  Make sure it potentially considers all possibilities yet does not waste time rechecking prefixes that have already been checked.   Although you are not required to use the exact algorithm described above, your algorithm must be a recursive backtracking algorithm that uses pruning.  The algorithm you use can vary greatly in its efficiency.  If your algorithm is very inefficient or otherwise poorly implemented, you will lose some style points.  This algorithm is a significant part of the overall assignment, so put a good amount of effort into doing it correctly.  For guidance on your board-filling algorithm, it is strongly recommended that you revise the Boggle game lab code (Lab 1).
+- To handle filled-in squares, you may think of using the method 
+```java
+public int searchPrefix(StringBuilder s, int start, int end)
+```
+
+instead of 
+```java
+public int searchPrefix(StringBuilder s)
+```
+
+To find the proper `start` values to pass into `searchPrefix`, you may keep track of the last seen position of a '-' in each row and in each column. You can use two arrays, each of size N, for this purpose. Think of when you should change the array values and when and how to undo the changes.
+
+- **Search algorithm details**: Carefully consider the algorithm to fill the words into the board.  Make sure it potentially considers all possibilities yet does not waste time rechecking prefixes that have already been checked.   Although you are not required to use the exact algorithm described above, your algorithm must be a recursive backtracking algorithm that uses pruning.  The algorithm you use can vary greatly in its efficiency.  If your algorithm is very inefficient or otherwise poorly implemented, you will lose some points.  This algorithm is a significant part of the overall assignment, so put a good amount of effort into doing it correctly.  For guidance on your board-filling algorithm, it is strongly recommended that you revise the Boggle game lab code (Lab 1).
 - The `MyDictionary` implementation of the `DictInterface` that is provided to you should work correctly, but it is not very efficient.  Note that it is doing a linear search of an `ArrayList` to determine if the argument is a prefix or word in the dictionary.  
 -	Be sure to thoroughly document your code, especially the code that fills the board.
 
@@ -145,11 +161,10 @@ If you were unable to complete the crossword solving program, speculate (using s
 
 ## Submission Requirements
 
-You must submit your Github repository to GradeScope. We will only grade the following files:
-1)	Crossword.java
-2)	Any other helper files that you had to add to support your implementation
+You must submit your Github repository to GradeScope. We will only grade the following file:
+1)	`Crossword.java`
 3)	`a1.md`: A well written/formatted paper explaining your search algorithm and results (see the Writeup section above for details on the paper) 
-4)	Assignment Information Sheet (including compilation and execution information).
+4)	`InfoSheet.md`: Assignment Information Sheet (including compilation and execution information).
 
 _The idea from your submission is that your TA (and/or the autograder if available) can compile and run your programs from the command line WITHOUT ANY additional files or changes, so be sure to test it thoroughly before submitting it. If the TA (and/or the autograder if available) cannot compile or run your submitted code it will be graded as if the program does not work.
 If you cannot get the programs working as given, clearly indicate any changes you made and clearly indicate why on your Assignment Information Sheet.  You will lose some credit for not getting it to work properly, but getting the main programs to work with modifications is better than not getting them to work at all.  A template for the Assignment Information Sheet can be found in this repository. You do not have to use this template, but your sheet should contain the same information._

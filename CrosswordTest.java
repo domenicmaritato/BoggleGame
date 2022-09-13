@@ -58,7 +58,7 @@ public class CrosswordTest {
         int boardSize = board[0].length;
         for(int i=0; i<boardSize; i++){
             for(int j=0; j<boardSize; j++){
-                System.out.print(board[i][j]);
+                System.out.print(Character.toUpperCase(board[i][j]));
             }
             System.out.println();
         }
