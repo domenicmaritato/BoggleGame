@@ -7,7 +7,7 @@ public interface WordPuzzleInterface {
      *     a letter: this letter has to remain in the filled puzzle
      *  @param board is a 2-d array representing the empty board to be filled
      *  @param dictionary is the dictinary to be used for filling out the puzzle
-     *  @return a 2-d array representing the filled out puzzle
+     *  @return a 2-d array representing the filled out puzzle or null if the puzzle has no solution
      */
     public char[][] fillPuzzle(char[][] board, DictInterface dictionary);
 
@@ -17,9 +17,9 @@ public interface WordPuzzleInterface {
      * @param filledBoard is a 2-d array representing a filled out board
      * @param dictionary is the dictinary to be used for checking the puzzle
      * @return true if rules defined in fillPuzzle has been followed and 
-     *  that every row and column is a valid word in the dictionary. If a row
-     *  a column has one or more '-' in it, then each segment separated by 
-     * the '-' should be a valid word in the dictionary 
+     *  every row and column is a valid word in the dictionary. If a row
+     *  or a column includes one or more '-', then each segment should be 
+     *  a valid word in the dictionary; the method returns false otherwise
      */
     public boolean checkPuzzle(char[][] emptyBoard, char[][] filledBoard, DictInterface dictionary);
     
