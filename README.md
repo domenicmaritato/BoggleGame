@@ -12,8 +12,8 @@ You should submit the Java file `Crossword.java` to GradeScope (the link is on C
 
 - [Overview](#overview)
 - [Background](#background)
-- [TASK 1 - Finding a Single Solution](#TASK-1--Finding-a-Single-Solution)
-- [TASK 2 - Checking if a Solution is Correct](#TASK-2--Checking-if-a-Solution-is-Correct)
+- [TASK 1 - Finding a Single Solution](#TASK-1---Finding-a-Single-Solution)
+- [TASK 2 - Checking if a Solution is Correct](#TASK-2---Checking-if-a-Solution-is-Correct)
 - [Important Notes](#important-notes)
 - [Writeup](#writeup)
 - [Submission Requirements](#submission-requirements)
