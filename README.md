@@ -2,9 +2,9 @@
 
 *This assignment is adapted from Dr. John Ramirez’s CS 1501 class.*
 
-Due: Monday October 10th @ 11:59pm on Gradescope
+Due: Friday February 17th @ 11:59pm on Gradescope
 
-Late submission deadline: Wednesday October 12th @11:59pm with 10% penalty per late day
+Late submission deadline: Sunday February 19th @11:59pm with 10% penalty per late day
 
 You should submit the Java file `Crossword.java` to GradeScope (the link is on Canvas). You must also submit a writeup named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below.
 
