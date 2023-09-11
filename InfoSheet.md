@@ -1,4 +1,4 @@
-# CS 0445 Assignment Information Sheet
+# CS 1501 Assignment Information Sheet
 
 You must electronically submit an information sheet with
 every assignment. Also be sure to submit all materials

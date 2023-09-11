@@ -4,8 +4,12 @@ import java.util.Scanner;
 
 public class CrosswordTest {
     public static void main(String[] args) throws FileNotFoundException {
-        new CrosswordTest(args);
-      }
+        if(args.length < 2){
+            System.out.println("Usage: java CrosswordTest <dictionary file name> <puzzle file name>");
+        } else {
+            new CrosswordTest(args);
+        }      
+    }
     
     public CrosswordTest(String[] args) throws FileNotFoundException {
         //Read the dictionary

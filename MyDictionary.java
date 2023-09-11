@@ -2,7 +2,9 @@ import java.util.*;
 /** A class that provides a sorted array-based implementation of 
  * DictInterface. You may use either or both versions of the searchPrefix method, 
  * depending upon how you design your algorithm.  Read over the code and make
- * sure you understand how it works and why it is not very efficient.
+ * sure you understand how it works and why it is not very efficient. You cannot change
+ * the implementation for Assignment 1 but we will see later in the course how to implement
+ * the dictionary in a much more efficient way using search trees
 
  * Adapted from Dr. John Ramirez's CS 1501 Assignment 1
  */
