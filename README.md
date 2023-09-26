@@ -141,7 +141,7 @@ For a third example, the board file `test3c.txt` contains the following board:
 ```
 One possible output to the crossword shown above would be:
 ```
-> java CrosswordTest dict8.txt test3a.txt
+> java CrosswordTest dict8.txt test3c.txt
 ABA
 BAD
 ADO
