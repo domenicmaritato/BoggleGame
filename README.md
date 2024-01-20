@@ -163,13 +163,20 @@ You must submit your Github repository to GradeScope. We will only grade the fol
 3)	`a1.md`: A well written/formatted paper explaining your method implementation (see the Writeup section above for details on the paper) 
 4)	`InfoSheet.md`: Assignment Information Sheet (including compilation and execution information).
 
-_The idea from your submission is that your TA (and/or the autograder when available) can compile and run your programs from the command line WITHOUT ANY additional files or changes, so be sure to test it thoroughly before submitting it. If the TA (and/or the autograder) cannot compile or run your submitted code it will be graded as if the program does not work. 
+The idea from your submission is that your TA (and/or the autograder when available) can compile and run your programs from the command line WITHOUT ANY additional files or changes, so be sure to test it thoroughly before submitting it. If the TA (and/or the autograder) cannot compile or run your submitted code it will be graded as if the program does not work. 
 
 _Note: If you use an IDE, such as NetBeans, Eclipse, or IntelliJ, to develop your programs, make sure the programs will compile and run on the command-line before submitting – this may require some modifications to your program (e.g., removing package declaration)._
 
-## Rubrics 
+## Rubric
 
-Please note that when the autograder is available, its score will be used as a guidance for the TA, not as an official final score. Please also note that the autograder rubrics are the definitive rubrics for the assignment. The rubrics below will be used by the TA to assign partial credit in case your code scored less than 40% of the autograder score. If your code is manually graded for partial credit, the maximum you can get for the autograded part is 60%.
+Item|Points
+----|------
+Autograder Score | 75
+Write-up paper|	10
+Code style and documentation |	10
+Assignment Information Sheet|	5
+
+Please note that when the autograder is available, its score will be used as a guidance for the TA, not as an official final score. Please also note that the autograder rubric is the definitive rubric for the assignment. The rubric below will be used by the TA to assign partial credit in case your code scored less than 40% of the autograder score. If your code is manually graded for partial credit, the maximum you can get for the autograded part is 60%.
 
 Item|Points
 ----|------
@@ -180,6 +187,3 @@ Item|Points
 The two `anyWord` methods | 15 
 `markWordInBoard` | 5
 `checkTiles` | 5
-Write-up paper|	10
-Code style and documentation |	10
-Assignment Information Sheet|	5
