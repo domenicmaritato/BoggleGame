@@ -4,7 +4,7 @@ Due: Friday, February 9th, @ 11:59pm on Gradescope
 
 Late submission deadline: Sunday, February 11th @11:59pm with 10% penalty per late day
 
-You should submit the Java file `BoggleGame.java` to GradeScope (the link is on Canvas). You must also submit a writeup named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below.
+You should submit the Java file `BoggleGame.java` to GradeScope (the link is on Canvas). You must also submit a writeup named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below. _The code submitted to GradeScope is what will be graded_.
 
 **You are encouraged to use code from Lab 1.**
 
@@ -139,6 +139,8 @@ Many of the methods that you will implement in the assignment use backtracking a
 - Make sure that the methods you implement has _NO INPUT_ or anything that would make the method require any user interaction.
 - The `MyDictionary` implementation of the `DictInterface` that is provided to you should work correctly, but it is not very efficient.  Note that it is doing a linear search of an `ArrayList` to determine if the argument is a prefix or word in the dictionary.  
 -	Be sure to thoroughly document your code.
+- `commit` and `push` the finished code to your Github repository. You can check the following [page](https://code.visualstudio.com/docs/sourcecontrol/github) to setup GitHub access directly from VS Code. If you think the commit command is hanging in VS Code, it is probably asking for a commit message in an open file. You would then need to enter a message and close the file before it is able to commit to GitHub.
+- Submit your Github repository to GradeScope for automatic grading.
 
 ## Coding Style and Documentation
 
