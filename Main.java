@@ -61,12 +61,7 @@ public class Main {
             if (boggleBoard == null) {
                 System.out.println("Please generate a board first.");
             } else {
-                for (int i = 0; i < boggleBoard.length; i++) {
-                    for (int j = 0; j < boggleBoard.length; j++) {
-                        System.out.print(Character.toUpperCase(boggleBoard[i][j]) + " ");
-                    }
-                    System.out.println();
-                }
+                printBoard(boggleBoard);
             }
         }
 
@@ -117,7 +112,12 @@ public class Main {
                 System.out.println("Please generate a board and load a dictionary first!");
             } else {
                 int words = boggleGame.countWords(boggleBoard, D);
-                System.out.println("There are " + words + " possible words");
+                System.out.println("There are " + words + " possible words.");
+                if(words > 0){
+                    String word = boggleGame.anyWord(boggleBoard, D);
+                    System.out.println("For example: " + word);
+                    displayBoardWithWord(boggleBoard, word);
+                }
             }
         }
 
@@ -138,6 +138,11 @@ public class Main {
                 int length = program.readInteger("Please enter the required word length: ");
                 int words = boggleGame.countWordsOfCertainLength(boggleBoard, D, length);
                 System.out.println("There are " + words + " possible words of length " + length);
+                if(words > 0){
+                    String word = boggleGame.anyWord(boggleBoard, D, length);
+                    System.out.println("For example: " + word);
+                    displayBoardWithWord(boggleBoard, word);
+                }
             }
         }
 
@@ -175,13 +180,14 @@ public class Main {
 
         @Override
         public void handle() {
-            if (boggleBoard == null){
+            if (boggleBoard == null) {
                 System.out.println("Please generate a board first!");
             } else {
                 String word = program.readString("Please enter a word to check: ");
                 boolean check = boggleGame.isWordInBoard(boggleBoard, word);
                 if (check) {
                     System.out.println(word + " exists in the board.");
+                    displayBoardWithWord(boggleBoard, word);
                 } else {
                     System.out.println(word + " doesn't exist in the board.");
                 }
@@ -202,6 +208,26 @@ public class Main {
             System.exit(0);
         }
 
+    }
+
+    private void printBoard(char[][] board) {
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board.length; j++) {
+                System.out.print(Character.toUpperCase(board[i][j]) + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    private void displayBoardWithWord(char[][] board, String word) {
+        ArrayList<Tile> tiles = boggleGame.markWordInBoard(board, word);
+        for (Tile tile : tiles) {
+            board[tile.row][tile.col] = Character.toUpperCase(board[tile.row][tile.col]);
+        }
+        printBoard(board);
+        for (Tile tile : tiles) {
+            board[tile.row][tile.col] = Character.toLowerCase(board[tile.row][tile.col]);
+        }
     }
 
 }
