@@ -221,12 +221,13 @@ public class Main {
 
     private void displayBoardWithWord(char[][] board, String word) {
         ArrayList<Tile> tiles = boggleGame.markWordInBoard(board, word);
+        if(tiles == null) return;
         for (Tile tile : tiles) {
-            board[tile.row][tile.col] = Character.toUpperCase(board[tile.row][tile.col]);
+            board[tile.row][tile.col] = Character.toLowerCase(board[tile.row][tile.col]);
         }
         printBoard(board);
         for (Tile tile : tiles) {
-            board[tile.row][tile.col] = Character.toLowerCase(board[tile.row][tile.col]);
+            board[tile.row][tile.col] = Character.toUpperCase(board[tile.row][tile.col]);
         }
     }
 
