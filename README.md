@@ -1,8 +1,5 @@
 # CS 1501 – Algorithm Implementation – Assignment #1 
 
-Due: Friday, February 9th, @ 11:59pm on Gradescope
-
-Late submission deadline: Sunday, February 11th @11:59pm with 10% penalty per late day
 
 You should submit the Java file `BoggleGame.java` to GradeScope (the link is on Canvas). You must also submit a writeup named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below. _The code submitted to GradeScope is what will be graded_.
 
