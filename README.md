@@ -1,4 +1,4 @@
-# CS 1501 Assignment: Boggle Word Finder with Wildcards and Blocked Cells
+# CS 1501 Assignment 1 (10 Points): Boggle Word Finder with Wildcards and Blocked Cells
 
 ## 📘 Overview
 In this assignment, you will implement a method that finds all valid English words of a given length on a special Boggle board. The board includes:
