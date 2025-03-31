@@ -1,64 +1,134 @@
-# CS 1501 – Algorithm Implementation – Assignment #1
+# CS 1501 Assignment: Boggle Word Finder with Wildcards and Blocked Cells
 
-## Table of Contents
+## 📘 Overview
+In this assignment, you will implement a method that finds all valid English words of a given length on a special Boggle board. The board includes:
 
-- [Overview](#overview)
-- [Task - Implementing the `BoggleGameInterface`](#task---implementing-the-bogglegameinterface)
-- [Important Notes](#important-notes)
-- [Writeup](#writeup)
-- [Submission Requirements](#submission-requirements)
-- [Rubrics](#rubric)
+- **Regular letters (A–Z)**
+- **Wildcards `*`** — represent any letter
+- **Blocked cells `#`** — cannot be used or visited
 
-## Overview
+You will use a **recursive backtracking approach** to explore the board and a provided **`DictInterface`** to validate words and prefixes.
 
-In this assignment, you will complete the implementation of a Boggle game program that generates and answers queries on a Boggle board. The Boggle Board is a two-dimensional array of English letters with the following **special characters**:
+---
 
-- **Wildcard (`*`)**: A wildcard character can represent any letter when forming words.
-- **Blocked Cell (`#`)**: Blocked cells cannot be traversed or included in words.
+## ✏️ Your Task
+You are provided with an interface named `A1Interface.java` which declares the method:
 
-## Task - Implementing the `BoggleGameInterface`
+```java
+Set<String> getWordsOfLength(char[][] boggleBoard, DictInterface dictionary, int wordLength);
+```
 
-You must implement the following methods:
-- `countWords(char[][] boggleBoard, DictInterface dictionary)`: Counts all valid, **unique**, words of length three or more that can be formed from adjacent letters, considering the new rules for wildcards and blocked cells.
-- `countWordsOfCertainLength(char[][] boggleBoard, DictInterface dictionary, int wordLength)`: Counts all valid, **unique**, words of a specified length that can be formed from adjacent letters, considering the new rules for wildcards and blocked cells.
-- `anyWord(char[][] boggleBoard, DictInterface dictionary)`: Searches and returns any valid word of length three or more fromed from adjacent letters on the board, considering the new rules for wildcards and blocked cells.
+You must implement this method in a class named `A1.java` that implements `A1Interface`. Your implementation **must exist in the `src/main/java` folder** of your repository.
 
-## Important Notes
-- **Refer to the backtracking template that we discussed in class.**
-- **The only code file that you are allowed to change is `BoggleGame.java`.**
-- Make sure that the methods you implement has _NO INPUT_ or anything that would make the method require any user interaction.
-- The `MyDictionary` implementation of the `DictInterface` that is provided to you should work correctly, but it is not very efficient.  Note that it is doing a linear search of an `ArrayList` to determine if the argument is a prefix or word in the dictionary.  
-- Be sure to thoroughly document your code.
-- `commit` and `push` the finished code to your Github repository. You can check the following [page](https://code.visualstudio.com/docs/sourcecontrol/github) to setup GitHub access directly from VS Code. If you think the commit command is hanging in VS Code, it is probably asking for a commit message in an open file. You would then need to enter a message and close the file before it is able to commit to GitHub.
-- Submit your Github repository to GradeScope for automatic grading.
+🔒 **You are only allowed to modify the `A1.java` file. Do not make changes to any other files in the repository.**
 
-## Coding Style and Documentation
+---
 
-Please check [this guide](https://introcs.cs.princeton.edu/java/11style/) for directions regarding the expected coding style and documentation.
+## 📋 Input Details
+- `boggleBoard` is a square 2D array of characters (e.g., `char[][] board = {{'C','A','T'}, {'R','*','#'}, {'T','A','R'}}`)
+- Valid characters:
+  - A–Z uppercase
+  - `*` wildcard (matches any letter)
+  - `#` blocked cell (cannot be visited)
+- `dictionary` supports the method:
+  ```java
+  int searchPrefix(StringBuilder s); // 0 = invalid, 1 = prefix, 2 = word, 3 = word & prefix
+  ```
 
-## Writeup
+---
 
-Once you have completed your algorithm, write a short paper (7-9 paragraphs) using [Github Markdown syntax](https://guides.github.com/features/mastering-markdown/) and named `a1.md` that summarizes your project in the following ways:
+## 🔍 Rules
+- The board is always **square** (same number of rows and columns).
+- You may move in **all 8 directions** (N, NE, E, SE, S, SW, W, NW).
+- You may **not reuse** the same cell in one word.
+- Wildcards (`*`) can be substituted for any letter A–Z.
+- Blocked cells (`#`) cannot be used or entered.
+- Only **exactly** `wordLength` words that are in the dictionary should be returned.
 
-- (2-3 paragraphs) Explain your approach to implementing wildcard and blocked cell logic.
-- (2-3 paragraphs) Discuss any challenges encountered and how you resolved them.
-- (3 paragraphs) Include a complexity analysis of each method.
+---
 
-## Submission Requirements
-Submit `BoggleGame.java` to GradeScope along with your writeup (`a1.md`).
+## 🧪 Example
+Given this board:
+```
+C A T
+R * #
+T A R
+```
+And a dictionary containing: `CAT`, `CAR`, `RAT`, `CAP`, `ART`, `TAR`
 
-## Rubrics
+Then:
+```java
+getWordsOfLength(board, dictionary, 3);
+```
+should return:
+```
+[CAT, CAR, RAT, CAP, ART, TAR]
+```
+(Depending on how the wildcard is matched)
 
-Item|Points
-----|------
-Autograder Score | 75
-Write-up paper| 15
-Code style and documentation | 10
+---
 
-Please note that when the autograder is available, its score will be used as a guidance for the TA, not as an official final score. Please also note that the autograder rubric is the definitive rubric for the assignment. The rubric below will be used by the TA to assign partial credit in case your code scored less than 40% of the autograder score. If your code is manually graded for partial credit, the maximum you can get for the autograded part is 60%.
+## 🛠️ Recommended Structure
+- Use a recursive helper method for backtracking.
+- Track visited cells.
+- Use a `StringBuilder` for the current word.
+- Use the dictionary to **prune** invalid paths early.
 
-Item|Points
-----|------
-`countWords` | 25
-`countWordsOfCertainLength` | 25
-`anyWord` | 25
+---
+
+## ✅ Submission Checklist
+- [x] Implemented `getWordsOfLength(...)` in `A1.java`
+- [x] Class `A1` implements `A1Interface`
+- [x] `A1.java` is located in `src/main/java`
+- [x] Handles wildcards correctly
+- [x] Does not revisit cells or include blocked ones
+- [x] Code is readable and well-documented
+- [x] Passes all test cases
+- [x] Did not modify any file other than `A1.java`
+
+---
+
+## 🧪 How to Compile and Run the Tests
+This project uses **JUnit 4** and **Maven**.
+
+### ▶️ To compile the project:
+```bash
+mvn compile
+```
+
+### ▶️ To run all tests:
+```bash
+mvn test
+```
+
+### ✅ Project Structure:
+```
+src/
+  main/
+    java/
+      A1Interface.java       // provided interface
+      A1.java                // your implementation (must be here)
+  test/
+    java/
+      A1Test.java            // provided unit tests
+pom.xml                      // Maven build file
+```
+
+Make sure your implementation compiles and all tests pass locally **before submitting**.
+
+---
+
+## 📤 Gradescope Autograder
+- This assignment will be autograded on **Gradescope**.
+- The autigrader reads only your `A1.java` file.
+- The autograder will:
+  - Compile your code using Maven
+  - Run unit tests using JUnit
+  - Check for correctness and edge cases
+
+💡 You can submit as many times as you'd like before the deadline — only the latest submission counts.
+
+---
+
+Good luck, and happy Boggling! 🔤✨
+
