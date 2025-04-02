@@ -101,6 +101,31 @@ mvn compile
 mvn test
 ```
 
+### Debugging Test Cases in VS Code with Test Runner
+
+To debug JUnit test cases in VS Code, follow these steps:
+
+#### Prerequisites:
+- Install the **Java Extension Pack** in VS Code.
+- You may need to install version **0.40.0** of the **Test Runner for Java** extension if debugging options do not appear.
+
+##### Steps:
+1. Open the test file (e.g., `A1Test.java`) in the editor.
+2. Set breakpoints by clicking on the gutter next to the line numbers.
+3. Right-click on the gutter next to the line number of the test method name and select **Debug Test**.
+4. Use the debug toolbar to step through code, inspect variables, and view call stacks.
+
+This allows you to easily verify internal state, control flow, and ensure correctness of your implementation.
+
+## Additional Resources
+
+### Maven
+Maven is used to build and manage the project. You can download it from: https://maven.apache.org/
+
+### JUnit
+JUnit 4 is used for testing. It is automatically included via Maven (see `pom.xml`). You do not need to install it separately.
+
+
 ### ✅ Project Structure:
 ```
 src/
