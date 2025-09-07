@@ -30,3 +30,5 @@ Thumbs.db
 # Maven local settings (if any)
 mvnw
 mvnw.cmd
+
+Solution.java
