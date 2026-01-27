@@ -1,424 +1,189 @@
-# CS 1501 – Assignment 1: Intrusion Chain Finder (Backtracking with Local and Lateral Exploits)
+# CS 1501 – Algorithm Implementation – Assignment #1 
 
-> **Note:** This assignment was developed with the help of OpenAI ChatGPT to brainstorm and generate parts of the scaffolding and documentation files to speedup prototyping.
+
+You should submit the Java file `BoggleGame.java` to GradeScope (the link is on Canvas). You must also submit a write-up named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below. _The code submitted to GradeScope is what will be graded_.
+
+**You are encouraged to use code from Lab 1.**
+
+## Table of Contents
+
+- [Overview](#overview)
+- [TASK - Implementing the `BoggleGameInterface`](#task)
+- [Important Notes](#important-notes)
+- [Writeup](#writeup)
+- [Submission Requirements](#submission-requirements)
+- [Rubrics](#rubrics)
 
 ## Overview
+ 
+__Purpose__: In this assignment, you will complete the implementation of a [Boggle game](https://wordshake.com/boggle) program that generates and answers a variety of queries on a Boggle board. The Boggle Game in this assignment is defined as follows. Given a two-dimensional board of letters, find all words with at least three adjacent letters. Adjacent letters are horizontal, vertical, or diagonal neighbors. Any tile in the board can only be used once per word, but can be used for multiple words.
 
-In this assignment, you will build a tool called the **Intrusion Chain Finder**.
-The goal is to practice **recursive backtracking**: systematically exploring all possible sequences of steps ("chains") that an attacker might use to move through a network of computer systems.
+The starter code has been provided to you with the following content:
 
-### Motivation
+- `Main.java` - An example driver program for testing your code.
+- `BoggleGameInterface.java` - This interface defines the methods that you will implement, __do not modify__.
+- `Tile.java` - A class that defines a tile in the Boggle board, __do not modify__.
+- `BoggleGame.java` - The file you will edit. It includes eight methods to complete. The `TODO` comments mark them.
+- `DictInterface.java` and `MyDictionary.java`- Used for the dictionary implementation for the assignment, __do not modify__.
+- `dict8.txt` - An example dictionary.
+- `CallableMenuItem` and `MenuProgram`- These files provide a generic framework for building menu-based programs, __do not modify__.
+- `a1.md` and `InfoSheet.md` - Placeholders for the assignment writeup and the information sheet.
 
-* In cybersecurity, defenders often ask: *“Given what an attacker starts with, can they reach the critical system?”*
-* Although this assignment is not a hacking lab — the **exploits here are simplified models** and are **not accurate representations** of real attacks, they give us a structured way to practice:
+## Task
 
-  * **constraint checking** (is a move valid?),
-  * **state changes** (privilege gains, new credentials),
-  * **backtracking** (undoing choices when a path fails).
-
-This assignment gives you a cybersecurity **flavor** while keeping the focus on algorithmic thinking.
-
----
-
-### Core Concepts
-
-* **Systems**: machines in the network, each with:
-
-  * services they run (like SMB or SSH),
-  * credentials *stored on that system* (what you could loot there),
-  * your current privilege level there (`NONE`, `USER`, or `ADMIN`).
-
-* **Routes**: connections between systems. Each route specifies which services are allowed across that link (like firewall rules).
-
-* **Exploits**: actions you can take. Each has:
-
-  * **preconditions** (what privilege you need on the source, what service must run on the target, what services are allowed on the route, and possibly a credential),
-  * **effects** (what privilege you gain on the target, and/or new credentials you loot).
-
-**Types of Exploits**  
-- **Local exploits**: run on the same system you already have access to; they raise your privilege level on that system (e.g., USER → ADMIN).  
-- **Lateral exploits**: move you from one system to another, requiring a service running on the target and permission on the route.  
-
-**Exploit Reuse Limits**: Each exploit has a **reuse policy** that controls how many times it may be applied in a chain:
-
-- **ONCE_PER_SYSTEM**: the exploit can only be used once on each system (e.g., a crash bug that disables the service after first use).  
-- **LIMITED(n)**: the exploit can be used at most *n* times across the whole chain (e.g., a noisy attack that defenders will notice if repeated).  
-- **UNLIMITED**: the exploit can be used any number of times without restriction.
-
-**Privileges (priv) vs. Credentials (creds)**  
-- **Privileges (priv)**: describe what level of control you currently have on a system (`NONE`, `USER`, or `ADMIN`).  
-- **Credentials (creds)**: represent account information (e.g., username and password) you have discovered; they allow you to attempt lateral exploits against other systems.  
-
-* **Hops**: one step in a chain, recorded as:
-
-  ```
-  FROM --(exploit via service)--> TO
-  ```
-
-* **Chains**: sequences of hops that start at a given system and end at the target system. Your algorithm must find **all valid chains** within the constraints.
-
----
-### Example Scenario
-
-**Goal:** Start at **EMP-LAPTOP** (attacker has `USER`) and reach **PAYROLL-DB**.  
-As soon as **PAYROLL-DB** is reached, the chain **stops immediately** (no further local steps on the target).
-
----
-
-**Systems**
-
-- **EMP-LAPTOP**  
-  - OS: Windows 10  
-  - Version: 10.0.19044  
-  - Services: `browser`  
-  - Credentials: `emp@corp`  
-  - Privilege: `USER`
-
-- **FILE-SRV**  
-  - OS: Windows Server 2019  
-  - Version: 10.0.17763  
-  - Services: `SMB`, `WinRM`  
-  - Credentials: `svc-backup`  
-  - Privilege: `NONE`
-
-- **PAYROLL-DB** *(target)*  
-  - OS: Ubuntu 20.04  
-  - Version: 5.15  
-  - Services: `PostgreSQL`, `SSH`  
-  - Credentials: `svc-payroll`  
-  - Privilege: `NONE`
-
----
-
-**Routes**
-
-- EMP-LAPTOP → FILE-SRV: allows `SMB`, `HTTP`  
-- FILE-SRV → PAYROLL-DB: allows `SSH`, `WinRM`
-
----
-
-**Exploits (with reuse policies)**
-
-- **SMBGhost** (lateral)  
-  - `requiredService = "SMB"`  
-  - `requiredPrivOnSource = USER`  
-  - `gainPrivOnTarget = ADMIN`  
-  - `addCredsOnTarget = false`  
-  - `reusePolicy = ONCE_PER_SYSTEM`
-
-- **LootCreds** (local)  
-  - `requiredService = ""` (local)  
-  - `requiredPrivOnSource = ADMIN`  
-  - `gainPrivOnTarget = ADMIN`  
-  - `addCredsOnTarget = true`  *(copies all creds from that system’s store into attacker's inventory of credentials)*  
-  - `reusePolicy = UNLIMITED`
-
-- **PassTheHash** (lateral)  
-  - `requiredService = "SSH"`  
-  - `requiredPrivOnSource = USER`  
-  - `requiredCredTag = "svc-"`  
-  - `gainPrivOnTarget = USER`  
-  - `addCredsOnTarget = false`  
-  - `reusePolicy = LIMITED(2)`
-
----
-
-**Chain Walkthrough (terminates when target is reached)**
-
-1. From **EMP-LAPTOP (USER)**, run **SMBGhost** via `SMB` → land on **FILE-SRV** with `ADMIN`.  
-   - (SMBGhost on FILE-SRV is now exhausted due to `ONCE_PER_SYSTEM`.)
-
-2. On **FILE-SRV (ADMIN)**, run **LootCreds** (local) → copy `svc-backup` from FILE-SRV’s store into the attacker’s inventory.  
-   - (LootCreds is `UNLIMITED`, but repeating won’t add new creds.)
-
-3. From **FILE-SRV (ADMIN)**, run **PassTheHash** via `SSH` using `svc-backup` → reach **PAYROLL-DB**.  
-   - **Target reached → STOP.**  
-   - (PassTheHash’s `LIMITED(2)` budget is decremented by one for this chain exploration.)
-
----
-
-**Result:**  
-This chain is valid because each hop satisfied preconditions (source privilege, allowed service on route, service on target, credential tag).  
-The chain **ends** at **PAYROLL-DB**.
-
-Your job: write the recursive search that discovers **all such valid paths**, respecting limits like max hops and no revisits.
-
-
-
-## Required Task
-
-Your main job in this assignment is to **implement one method** inside `IntrusionChainFinder.java`.
-This method performs a recursive backtracking search to discover all valid intrusion chains.
+You will complete the implementation of the `BoggleGame` class, which implements the `BoggleGameInterface` defined in `BoggleGameInterface.java`. The interface has eight methods that you will have to implement in `BoggleGame.java`.
 
 ```java
-public static List<List<Hop>> findChains(
-    ScenarioFactory.Scenario scenario,
-    SystemInfo start,
-    SystemInfo target,
-    int maxHops)
-```
+public interface BoggleGameInterface {
 
-### Parameters
+    /**
+     * Randomly generate and return a Boggle board of a given dimension
+     * @param size the dimension size of the board
+     * @return a randomly generated Boggle board as a 2-d array of characters or 
+     *         null if size <= 0 or size is too big
+     */
+    public char[][] generateBoggleBoard(int size);
 
-* **`ScenarioFactory.Scenario scenario`**: the complete scenario, containing all systems and exploits.
-* **`SystemInfo start`**: the system where the attacker begins. The attacker may already have some privilege and credentials here.
-* **`SystemInfo target`**: the system the attacker is trying to reach.
-* **`int maxHops`**: maximum number of steps (hops) allowed in a chain. If a chain exceeds this length, it must be abandoned (pruned).
+    /**
+     * Returns the total number of words of length three or more found in the 
+     * board following the rules of the Boggle Game
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param dictionary the DictInterface dictionary
+     * @return total number of words found in the board
+     */
+    public int countWords(char[][] boggleBoard, DictInterface dictionary);
 
-### Return Value
+    /**
+     * Returns the total number of words of a given length found in the board
+     * following the rules of the Boggle Game
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param dictionary the DictInterface dictionary
+     * @param wordLength the word length
+     * @return total number of words of length `wordLength` found in the board
+     */
+    public int countWordsOfCertainLength(char[][] boggleBoard, DictInterface dictionary, int wordLength);
 
-* A list of valid **chains**.
-* Each chain is a list of `Hop` objects.
-* Each `Hop` records:
+    /**
+     * Checks if a given word is in a given dictionary
+     * @param dictionary the DictInterface dictionary
+     * @param word the String word to check
+     * @return true if word exists in dictionary and false otherwise
+     */
+    public boolean isWordInDictionary(DictInterface dictionary, String word);
 
-  * the system you came **from**,
-  * the system you moved **to**,
-  * the **exploit** used,
-  * and the **service** used on the route.
+    /**
+     * Checks if a given word can be found in a given Boggle board following the
+     * rules of the Boggle Game
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param word the String word to check
+     * @return rue if word can be found in boggleBoard and false otherwise
+     */
+    public boolean isWordInBoard(char[][] boggleBoard, String word);
 
-* Local exploits are recorded as **hops where `from` and `to` are the same system** and the `viaService` field should be set to `"LOCAL"`.  
-* Example hop for a local exploit:  `Hop(from="FILE-SRV", to="FILE-SRV", viaExploit="LootCreds", viaService="LOCAL")`
+    /**
+     * Finds a word of length three or more from a given dictionary in a given 
+     * Boggle board
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param dictionary the DictInterface dictionary
+     * @return a String word (from dictionary) of length three or more found in 
+     * boggleBoard or null if no such word can be found
+     */
+    public String anyWord(char[][] boggleBoard, DictInterface dictionary);
 
-* Example Chain (Small Scenario) from **EMP-LAPTOP** to **PAYROLL-DB** (stopping immediately upon reaching the target):
+     /**
+     * Finds a word of a given length from a given dictionary in a given 
+     * Boggle board
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param dictionary the DictInterface dictionary
+     * @param length the int word length
+     * @return a String word (from dictionary) of length characters found in 
+     * boggleBoard or null if no such word can be found
+     */
+    public String anyWord(char[][] boggleBoard, DictInterface dictionary, int length);
 
-1. `Hop(from="EMP-LAPTOP", to="FILE-SRV", viaExploit="SMBGhost", viaService="SMB")`  
-2. `Hop(from="FILE-SRV", to="FILE-SRV", viaExploit="LootCreds", viaService="LOCAL")`  
-3. `Hop(from="FILE-SRV", to="PAYROLL-DB", viaExploit="PassTheHash", viaService="SSH")`
 
-This chain shows both **lateral movement** (EMP-LAPTOP → FILE-SRV and FILE-SRV → PAYROLL-DB) and the **local exploit** (LootCreds on FILE-SRV).
+    /**
+     * Finds a given word in a given board and returns a list of board tiles 
+     * where the word is found
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param word the String word to find
+     * @return an ArrayList of board tiles where the word is found or null if the
+     * word cannot be found in the board
+     */
+    public ArrayList<Tile> markWordInBoard(char[][] boggleBoard, String word);
 
-### Rules
-
-* A chain is valid if it starts at `start` and ends **exactly when the target is first reached**.
-* Once the target is reached, the chain stops immediately (no local exploits or extra steps on the target).
-* All exploit preconditions must be satisfied at the moment of use (source privilege, required service, allowed service, credential tag, OS substring).
-* Exploit effects (`gainPrivOnTarget`, `addCredsOnTarget`) must be applied when the exploit succeeds.
-* Exploit reuse must respect the `reusePolicy` (once per system, limited n, or unlimited).
-* The attacker must **not revisit a system** in the same chain (this prevents cycles).
-* Credentials looted via `addCredsOnTarget` are added to the attacker’s global inventory and persist for the rest of the chain (unless undone during backtracking).
-
-### Output Ordering
-
-* Chains must be generated deterministically.
-* After collection, sort the chains by a **chain key** (`from|service|exploit|to->...`) so that results are consistent across runs.
-
-#### Sample Code (Java)
-
-```java
-private static String chainKey(List<Hop> chain) {
-  StringBuilder sb = new StringBuilder();
-  for (Hop h : chain) {
-    sb.append(h.from).append('|')
-      .append(h.viaService).append('|')
-      .append(h.viaExploit).append('|')
-      .append(h.to).append("->");
-  }
-  return sb.toString();
+    /**
+     * Checks a list of board tiles to see if they are adjacent (according to
+     * the rules of the Boggle Game) and that they have the letters of a given 
+     * word in order
+     * @param boggleBoard the 2-d character array representing the Boggle board
+     * @param tiles an ArrayList of board tiles
+     * @param word
+     * @return true if tiles contains adjacent tiles that have the letters of 
+     * word in order or false otherwise
+     */
+    public boolean checkTiles(char[][] boggleBoard, ArrayList<Tile> tiles, String word);
 }
-
-// After the backtracking collects `solutions`:
-solutions.sort(
-    Comparator
-      .comparing((List<Hop> c) -> chainKey(c))   // primary: lexicographic key
-      .thenComparingInt(List::size)              // secondary: shorter chains first
-);
 ```
 
-## Exploit Preconditions
+Many of the methods that you will implement in the assignment use backtracking and pruning. Backtracking is returning to an earlier part of the search to find other paths to the solution. In the case of Boggle, this means going back to the previous tile to try using letters in a different direction to form a word. Pruning is a technique that reduces the number of options to process while doing an exhaustive search of the search space of a problem. **Please refer to the lecture notes on backtracking and to Lab 1**.
 
-Each exploit defines a set of **preconditions** that must all be satisfied before the exploit can be applied. These checks depend on whether the exploit is **local** (runs on the current system) or **lateral** (moves to a different system). If any precondition fails, the hop is invalid and must not be included in the chain.
 
-### Local Exploit Preconditions
+## Important Notes:
 
-* **Privilege on source system**: the attacker must have at least the privilege level specified by `requiredPrivOnSource` on the current system.
-* **OS check**: if `osContains` is not null, the system’s `os` string must *contain* the given substring.
-* **Credential requirement**: if `requiredCredTag` is not null, the attacker’s inventory must contain at least one credential *starting with* that tag.
-* **Reuse policy**: the exploit must still have available budget under its `reusePolicy`.
+- **Refer to the backtracking template that we discussed in class.**
+- **The only code file that you are allowed to change is `BoggleGame.java`.**
+- Make sure that the methods you implement has _NO INPUT_ or anything that would make the method require any user interaction.
+- The `MyDictionary` implementation of the `DictInterface` that is provided to you should work correctly, but it is not very efficient.  Note that it is doing a linear search of an `ArrayList` to determine if the argument is a prefix or word in the dictionary.  
+-	Be sure to thoroughly document your code.
+- `commit` and `push` the finished code to your Github repository. You can check the following [page](https://code.visualstudio.com/docs/sourcecontrol/github) to setup GitHub access directly from VS Code. If you think the commit command is hanging in VS Code, it is probably asking for a commit message in an open file. You would then need to enter a message and close the file before it is able to commit to GitHub.
+- Submit your Github repository to GradeScope for automatic grading.
 
-### Lateral Exploit Preconditions
+## Coding Style and Documentation
 
-* **Privilege on source system**: the attacker must have at least the privilege level specified by `requiredPrivOnSource` on the source system.
-* **Route and service**: the exploit’s `requiredService` must be:
+Please check [this guide](https://introcs.cs.princeton.edu/java/11style/) for directions regarding the expected coding style and documentation.
 
-  * listed in the source → target route’s `allow` set, and
-  * present in the target system’s `services` list.
-* **OS check**: if `osContains` is not null, the target system’s `os` string must contain the given substring.
-* **Credential requirement**: if `requiredCredTag` is not null, the attacker’s inventory must contain at least one credential starting with that tag.
-* **Reuse policy**: the exploit must still have available budget under its `reusePolicy`.
+## Writeup
 
-## Exploit Effects
+Once you have completed your algorithm, write a short paper (500-750 words) using [Github Markdown syntax](https://guides.github.com/features/mastering-markdown/) and named `a1.md` that summarizes your project in the following ways:
+1.	Discuss how you implemented each of the methods in some detail. Include
+    * how you set up the data structures necessary for the problem
+    * how your algorithm proceeds
+    * any coding or debugging issues you faced and how you resolved them
+3.	Include an asymptotic analysis of the worst-case run-time of the methods you implemented.  Some values to consider in this analysis may include:
+    * Number of words in the dictionary
+    * Number of characters in a word
+    * Board size
 
-When an exploit succeeds, it changes the attacker’s state according to the exploit's defined **effects**. These effects apply differently for local and lateral exploits but follow the same rules. Correctly applying and undoing these effects is critical for a proper backtracking search.
+## Submission Requirements
 
-### Local Exploit Effects
+You must submit your Github repository to GradeScope. We will only grade the following file:
+1)	`BoggleGame.java`
+3)	`a1.md`: A well written/formatted paper explaining your method implementation (see the Writeup section above for details on the paper) 
+4)	`InfoSheet.md`: Assignment Information Sheet (including compilation and execution information).
 
-* **Privilege gain**: if `gainPrivOnTarget` is not null, the attacker’s privilege on the current system is raised to at least that level (e.g., USER → ADMIN). If the attacker already has higher privilege there, the higher level remains.
-* **Credential looting**: if `addCredsOnTarget = true`, all credentials in the system’s local store (`SystemInfo.creds`) are copied into the attacker’s global inventory. These remain available for the rest of the chain (unless undone during backtracking).
-* **Reuse accounting**: the exploit’s `reusePolicy` budget is decremented.
+The idea from your submission is that your TA (and/or the autograder when available) can compile and run your programs from the command line WITHOUT ANY additional files or changes, so be sure to test it thoroughly before submitting it. If the TA (and/or the autograder) cannot compile or run your submitted code it will be graded as if the program does not work. 
 
-### Lateral Exploit Effects
+_Note: If you use an IDE, such as NetBeans, Eclipse, or IntelliJ, to develop your programs, make sure the programs will compile and run on the command-line before submitting – this may require some modifications to your program (e.g., removing package declaration)._
 
-* **Privilege gain**: if `gainPrivOnTarget` is not null, the attacker’s privilege on the target system is set to at least that level. If the attacker already has higher privilege there, the higher level remains.
-* **Credential looting**: if `addCredsOnTarget = true`, all credentials in the target system’s local store are copied into the attacker’s global inventory.
-* **Reuse accounting**: the exploit’s `reusePolicy` budget is decremented.
+## Rubric
 
-### Global State Updates
+Item|Points
+----|------
+Autograder Score | 75
+Write-up paper|	10
+Code style and documentation |	10
+Assignment Information Sheet|	5
 
-* **Attacker credentials inventory**: grows monotonically within a chain as new credentials are looted. During backtracking from an exploit, any creds gained in that exploit must be removed.
-* **Privilege map**: each system maintains the current privilege level the attacker has there; this may increase but not decrease (except when undone during backtracking).
-- **Exploit use counters**: track how many times each exploit has been applied, enforcing `reusePolicy` (ONCE_PER_SYSTEM, LIMITED(n), UNLIMITED). These counters must also be reverted during backtracking.
+Please note that when the autograder is available, its score will be used as a guidance for the TA, not as an official final score. Please also note that the autograder rubric is the definitive rubric for the assignment. The rubric below will be used by the TA to assign partial credit in case your code scored less than 40% of the autograder score. If your code is manually graded for partial credit, the maximum you can get for the autograded part is 60%.
 
-
-## 🛠️ Hints
-
-* Use a recursive helper method for backtracking.
-* Track visited systems, used exploits, and looted credentials, among others.
-* **Use helper methods**: break down your implementation into small helpers, e.g., `preconditionsHold(...)`, `applyEffects(...)`, and `undoEffects(...)`. This will make it easier to reason about backtracking and undoing state changes.
-* **Track state carefully**: you will need to maintain three key aspects of global state:
-
-  1. **Privileges per system**
-  2. **Attacker’s credential inventory**
-  3. **Exploit use counters**
-
-* **Backtracking discipline**: whenever you apply an effect (privilege gain, creds looted, exploit reuse counter updated), make sure you also record how to undo it. Always undo effects before returning from a recursive call.
-
-* **Determinism**: always iterate in sorted order (routes by destination, services lexicographically, exploits by name). After collecting solutions, sort chains again by a stable key. This guarantees consistent results across runs.
-
-* **Stop at the target**: as soon as the target system is reached, record the chain and return — do not continue applying local exploits or lateral moves beyond the target.
-
-* **Debug with small cases**: start testing with very small scenarios (2–3 systems, 1–2 exploits) so you can trace the recursion by hand and verify the correctness of your state updates.
-
-
----
-## Folder Structure
-
-```plaintext
-├─ README.md
-├─ pom.xml
-├─ src/
-│  ├─ main/java/
-│  │   ├─ SystemInfo.java
-│  │   ├─ Route.java
-│  │   ├─ Exploit.java
-│  │   ├─ ReusePolicy.java
-│  │   ├─ Hop.java
-│  │   ├─ ScenarioFactory.java
-│  │   └─ IntrusionChainFinder.java   # you implement the findChains method here
-│  └─ test/java/
-│      ├─ PublicCorpSmallMax3Test.java
-│      └─ PublicCorpSmallMax4Test.java
-```
-
----
-
-## **⚙️ Compilation & Running Tests**
-
-You can use GitHub Codespaces to run, compile, and test this assignment entirely in the cloud — no local setup required.
-
-If you choose to work on your **local machine**, you must have Maven installed. If not:
-
-### **Linux/macOS**
-
-```
-sudo apt install maven   # on Ubuntu/Debian
-brew install maven       # on macOS
-
-```
-
-### **Windows**
-
-1. Download from: [https://maven.apache.org/download.cgi](https://maven.apache.org/download.cgi)
-2. Extract to a folder like `C:\\Program Files\\Apache\\maven`
-3. Set environment variable `MAVEN_HOME` to that folder
-4. Add `%MAVEN_HOME%\\bin` to your system `PATH`
-5. Open a new command prompt and type `mvn -v` to verify installation
-
-### **🔨 Compile the Project**
-
-```
-mvn compile
-
-```
-
-### **✅ Run Tests**
-
-```
-mvn test
-
-```
-
----
-
-## **🔍 Debugging Test Cases in VS Code with Test Runner**
-
-To debug JUnit test cases in VS Code, follow these steps:
-
-### **Prerequisites:**
-
-* Install the **Java Extension Pack** in VS Code.
-* You may need to install version **0.40.0** of the **Test Runner for Java** extension if debugging options do not appear.
-
-#### **Steps:**
-
-1. Open a test file in the editor.
-2. Set breakpoints by clicking on the gutter next to the line numbers.
-3. Right-click on the gutter next to the line number of the test method name and select **Debug Test**.
-4. Use the debug toolbar to step through code, inspect variables, and view call stacks.
-
-This allows you to easily verify internal state, control flow, and ensure correctness of your implementation.
-
-### `ChainValidator`
-
-For testing your work, we provide a helper class **`ChainValidator`** that can replay a candidate chain step by step on a scenario and verify its correctness.  
-- Use it to check whether your `findChains` output produces valid chains.  
-- It enforces all preconditions, effects, reuse policies, and the stop-at-target rule.  
-- This can be very helpful when debugging your implementation.
-
----
-
-## Additional Resources
-
-### Maven
-Maven is used to build and manage the project. You can download it from: https://maven.apache.org/
-
-### JUnit
-JUnit 4 is used for testing. It is automatically included via Maven (see `pom.xml`). You do not need to install it separately.
-
----
-
-## 📤 Gradescope Autograder
-- This assignment will be autograded on **Gradescope**.
-- The autograder reads only your `IntrusionChainFinder.java` file.
-- The autograder will:
-  - Compile your code using Maven
-  - Run unit tests using JUnit
-  - Check for correctness and edge cases
-
-💡 You can submit as many times as you'd like before the deadline — only the latest submission counts.
-
----
-## **📊 Grading Rubric**
-
-| Item.                                                   |  Points |
-| ------------------------------------------------------- | ------- |
-| Autograder Tests.                                       | 90      |
-| Code style, comments, and modularity                    | 10      |
-
-### **💡 Grading Guidelines**
-
-* Test cases include both visible and hidden scenarios to assess correctness, edge handling, and boundary conditions.
-* If your autograder score is below 60%, your code will be manually reviewed for partial credit.
-
-  * However, **manual grading can award no more than 60% of the total autograder points**.
-* `Code style, comments, and modularity` is graded manually and includes:
-
-  * Clear and meaningful variable/method names
-  * Proper indentation and formatting
-  * Use of helper methods to reduce duplication
-  * Inline comments explaining non-obvious logic
-  * Adherence to Java naming conventions
-
----
-
-Good luck, and happy Backtracking! 🔤✨
+Item|Points
+----|------
+`countWords` | 15
+`countWordsOfCertainLength` | 10
+`isWordInDictionary` | 10 
+`isWordInBoard` | 15
+The two `anyWord` methods | 15 
+`markWordInBoard` | 5
+`checkTiles` | 5
 
