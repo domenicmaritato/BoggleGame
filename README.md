@@ -1,4 +1,4 @@
-# CS 1501 – Algorithm Implementation – Assignment #1 
+# CS 1501 – Assignment #1 - Boggle Game
 
 
 You should submit the Java file `BoggleGame.java` to GradeScope (the link is on Canvas). You must also submit a write-up named `a1.md` and an Assignment Information Sheet `InfoSheet.md` as described below. _The code submitted to GradeScope is what will be graded_.
