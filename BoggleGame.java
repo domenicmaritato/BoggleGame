@@ -428,6 +428,8 @@ public class BoggleGame implements BoggleGameInterface {
             return false;
         }
 
+        HashSet<String> visited = new HashSet<>();
+
         for (int i = 0; i < tiles.size(); i++) {
             Tile currentTile = tiles.get(i);
 
@@ -435,7 +437,14 @@ public class BoggleGame implements BoggleGameInterface {
 
             char wordLetter = word.charAt(i);
 
-            if (boardLetter != wordLetter) {
+            
+            String key = currentTile.row + "," + currentTile.col;
+            //debugging ... no reuse
+            if(visited.contains(key)) {
+                return false;
+            }
+
+            if (Character.toLowerCase(boardLetter) != Character.toLowerCase(wordLetter)) {
                 return false;
             }
 
