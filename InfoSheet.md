@@ -5,17 +5,17 @@ every assignment. Also be sure to submit all materials
 following the procedures described in the assignment
 description.
 
-Name: ______________________________
+Name: Domenic Maritato
 
-Assignment #: ______________
+Assignment #: 1
 
 Source code (.java) file name(s):
 
-_________________________________________________________
+BoggleGame.java
 
 _________________________________________________________
 
-Does your program compile without errors?: _____________
+Does your program compile without errors?: yes
 
 If not, what is/are the error(s)?:
 
@@ -25,7 +25,7 @@ _________________________________________________________
 
 _________________________________________________________
 
-Does your program run without errors?: _____________
+Does your program run without errors?: yes
 
 If not, what is/are the error(s) and which parts of your
 program run correctly?:
@@ -40,7 +40,7 @@ _________________________________________________________
 
 
 Additional comments (including problems and extra credit):
-_________________________________________________________
+n/a
 
 _________________________________________________________
 
