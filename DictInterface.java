@@ -40,4 +40,8 @@ public interface DictInterface
 	 * @return
 	 */
 	public int searchPrefix(StringBuilder s, int start, int end);
+
+
+
+    public boolean isWord(String word);
 }
